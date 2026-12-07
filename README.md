@@ -110,6 +110,15 @@ appended together in the html5 `<audio>` and `<video>` elements, so the browser
 will choose the best one. For pdf, the derivative file will be used
 automatically by modules [Universal Viewer] (via [IIIF Server]) and [Pdf Viewer].
 
+The subtitles of a video are the WebVTT and SubRip files (media types
+"text/vtt" and "application/x-subrip") of the same item: they are appended as
+tracks of the html5 `<video>` element. The SubRip files, not supported by the
+browsers, are converted into WebVTT inside the page (local store only, up to 1
+MB). The language is the value of "dcterms:language" of the subtitle media, else
+the suffix of the filename, like "video_fr.vtt". The track of the language of
+the interface is displayed by default. The same feature is available in module
+[Block Plus].
+
 ### Bulk creation
 
 You can convert existing files via the config form. This job is available in the
@@ -354,3 +363,4 @@ First version of this module was done for [Archives sonores de poésie] of [Sorb
 [Archives sonores de poésie]: https://asp.huma-num.fr
 [Sorbonne Université]: https://lettres.sorbonne-universite.fr
 [Daniel-KM]: https://gitlab.com/Daniel-KM "Daniel Berthereau"
+[Block Plus]: https://gitlab.com/Daniel-KM/Omeka-S-module-BlockPlus
