@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 00:00+0000\n"
+"POT-Creation-Date: 2026-11-30 00:00+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Daniel Berthereau <Daniel.fr@Berthereau.net>\n"
 "Language-Team: \n"
@@ -23,11 +23,11 @@ msgstr "Le module %1$s doit être mis à niveau à la version %2$s ou supérieur
 msgid "Missing requirement. Unable to upgrade."
 msgstr "Pré-requis absent. Impossible de mettre à jour."
 
-#: Module.php:345
+#: Module.php:348
 msgid "WARNING:"
 msgstr "ATTENTION :"
 
-#: Module.php:570
+#: Module.php:573
 #: view/common/resource-page-block-layout/derivative-media.phtml:15
 msgid "Derivative files"
 msgstr "Fichiers dérivés"
@@ -65,14 +65,14 @@ msgstr "Ce fichier dérivé est en cours de création. Revenez plus tard."
 msgid "This derivative files of this item cannot be prepared."
 msgstr "Ce fichier dérivé ne peut pas être créé pour ce contenu."
 
-#: src/Media/FileRenderer/AudioRenderer.php:78
+#: src/Media/FileRenderer/AudioRenderer.php:90
 #, php-format
 msgid "Your browser does not support HTML5 audio, but you can download it: %s."
 msgstr ""
 "Votre navigateur ne supporte pas HTML5 audio, mais vous pouvez le "
 "télécharger : %s."
 
-#: src/Media/FileRenderer/VideoRenderer.php:87
+#: src/Media/FileRenderer/VideoRenderer.php:101
 #, php-format
 msgid "Your browser does not support HTML5 video, but you can download it: %s."
 msgstr ""
@@ -122,7 +122,7 @@ msgid ""
 "A resource page block allows to display the list of available derivatives of "
 "a resource."
 msgstr ""
-"Un bloc de page permet désormais d'afficher la liste des fichiers dérivés "
+"Un bloc de page permet désormais d’afficher la liste des fichiers dérivés "
 "disponibles pour une ressource."
 
 #: data/scripts/upgrade.php:74
@@ -223,8 +223,16 @@ msgid ""
 "number of heavy jobs running at the same time."
 msgstr ""
 "Le module optionnel {link}Job Queue{link_end} peut être installé pour éviter "
-"que les mêmes tâches en arrière-plan ne s'exécutent en parallèle et pour "
+"que les mêmes tâches en arrière-plan ne s’exécutent en parallèle et pour "
 "limiter les grosses tâches simultanées."
+
+#: data/scripts/upgrade.php:200
+msgid ""
+"The subtitles of the videos (WebVTT and SubRip files of the same item) are "
+"displayed as tracks of the player."
+msgstr ""
+"Les sous-titres des vidéos (fichiers WebVTT et SubRip du même contenu) sont "
+"affichés comme pistes du lecteur."
 
 #: Module.php:298
 msgid "The directory \"{path}\" is not writeable."
@@ -238,7 +246,7 @@ msgstr ""
 "L’extension « php-zip » doit être installée sur le serveur pour créer des "
 "fichiers zip."
 
-#: Module.php:320
+#: Module.php:323
 msgid ""
 "Before compressing files with config tasks, the settings should be set in "
 "{link_url}main settings{link_end}."
@@ -246,7 +254,7 @@ msgstr ""
 "Avant de convertir les fichiers, les options peuvent être définies dans "
 "{link_url}les paramètres généraux{link_end}."
 
-#: Module.php:352
+#: Module.php:355
 msgid ""
 "All derivative files will be kept in the folders specified in the config "
 "inside {path}."
@@ -254,7 +262,7 @@ msgstr ""
 "Tous les fichiers dérivés sont conservés dans des dossiers spécifiés dans la "
 "config à l’intérieur de {path}."
 
-#: Module.php:431
+#: Module.php:434
 #, php-format
 msgid ""
 "This page allows to launch background job to prepare static derivative files "
@@ -263,11 +271,11 @@ msgstr ""
 "Cette page permet de lancer des tâches en arrière-plan pour préparer les "
 "fichiers dérivés statiques en fonction des %1$sparamètres généraux%2$s."
 
-#: Module.php:463 Module.php:536
+#: Module.php:466 Module.php:539
 msgid "No job launched."
 msgstr "Aucune tâche lancée."
 
-#: Module.php:476
+#: Module.php:479
 msgid ""
 "The command \"ffmpeg\" should be available on the server to convert audio or "
 "video."
@@ -275,7 +283,7 @@ msgstr ""
 "La ocmmande « ffmpeg » doit être installée sur le serveur pour convertir des "
 "fichiers audio ou vidéo."
 
-#: Module.php:485
+#: Module.php:488
 msgid ""
 "The command \"gs\" (ghostscript) should be available on the server to "
 "convert pdf."
@@ -283,7 +291,7 @@ msgstr ""
 "La commande « gs » (ghostscript) doit être installée sur le serveur pour "
 "convertir des pdf."
 
-#: Module.php:503
+#: Module.php:506
 msgid ""
 "Creating derivative media by items ({link_url}job #{job_id}{link_end}, "
 "{link_log}logs{link_end})"
@@ -291,7 +299,7 @@ msgstr ""
 "Création des médias dérivés ({link_url}tâche #{job_id}{link_end}, {link_log}"
 "journaux{link_end})"
 
-#: Module.php:517
+#: Module.php:520
 msgid ""
 "Creating derivative media ({link_url}job #{job_id}{link_end}, {link_log}"
 "logs{link_end})"
@@ -299,7 +307,7 @@ msgstr ""
 "Création des médias dérivés ({link_url}tâche #{job_id}{link_end}, {link_log}"
 "journaux{link_end})"
 
-#: Module.php:531
+#: Module.php:534
 msgid ""
 "Storing metadata for existing files ({link}job #{job_id}{link_end}, "
 "{link_log}logs{link_end})"
@@ -307,7 +315,7 @@ msgstr ""
 "Enregistrement des métadonnées pour les fichiers présents ({link}tâche "
 "#{job_id}{link_end}, {link_log}journaux{link_end})"
 
-#: Module.php:534
+#: Module.php:537
 msgid ""
 "Checking derivatives ({link_url}job #{job_id}{link_end}, {link_log}"
 "logs{link_end})"
@@ -315,12 +323,12 @@ msgstr ""
 "Vérifications des dérivés ({link_url}tâche #{job_id}{link_end}, {link_log}"
 "journaux{link_end})"
 
-#: Module.php:884
+#: Module.php:887
 msgid "[Derivative Media] This module requires a local store currently."
 msgstr ""
 "[Media dérivés] Ce module nécessite un espace de stockage local actuellement."
 
-#: Module.php:960
+#: Module.php:963
 msgid ""
 "The command-line utility \"ffmpeg\" should be installed and should be "
 "available in the cli path to make audio and video derivatives."
@@ -329,7 +337,7 @@ msgstr ""
 "disponible dans le chemin de la ligne de commande pour convertir des audios "
 "et des vidéos."
 
-#: Module.php:975
+#: Module.php:978
 msgid ""
 "The command-line utility \"gs\" (ghoscript) should be installed and should "
 "be available in the cli path to make pdf derivatives."
@@ -385,7 +393,7 @@ msgstr "Le fichier dérivé est en cours de création."
 msgid ""
 "The derivative \"{type}\" is invalid or incomplete, so it is not stored."
 msgstr ""
-"Le dérivé « {type} » est invalide ou incomplet ; il n'est donc pas "
+"Le dérivé « {type} » est invalide ou incomplet ; il n’est donc pas "
 "enregistré."
 
 #: src/Mvc/Controller/Plugin/CreateDerivative.php:214
@@ -426,7 +434,7 @@ msgid ""
 "The option \"divclass\" has been renamed \"class\". Check your theme and use "
 "blocks settings."
 msgstr ""
-"L'option « divclass » a été renommée « class ». Vérifiez votre thème et "
+"L’option « divclass » a été renommée « class ». Vérifiez votre thème et "
 "utilisez les paramètres des blocs."
 
 #: src/Job/DerivativeItem.php:32
@@ -441,6 +449,10 @@ msgstr "La tâche a été arrêtée."
 #: src/Job/DerivativeItem.php:49
 msgid "No item #{item_id}: no derivative media to create."
 msgstr "Pas de contenu #{item_id} : aucun fichier dérivé à créer."
+
+#: src/Job/DerivativeItem.php:65
+msgid "None of the {total} items was found."
+msgstr "Aucun des {total} contenus n’a été trouvé."
 
 #: src/Job/CheckDerivatives.php:73
 msgid "The derivative \"{file}\" is invalid, so it is removed to be rebuilt."
@@ -464,11 +476,15 @@ msgid "No media or digital object #{media_id}: no derivative media to create."
 msgstr ""
 "Pas de média ou objet numérique  #{media_id} : aucun fichier dérivé à créer."
 
-#: src/Job/DerivativeMedia.php:63
+#: src/Job/DerivativeMedia.php:64
 msgid "Media #{media_id}: not an audio or video file."
 msgstr "Média #{media_id} : pas un fichier audio ou vidéo."
 
-#: src/Job/DerivativeMediaTrait.php:76
+#: src/Job/DerivativeMedia.php:75
+msgid "None of the {total} media was found."
+msgstr "Aucun des {total} médias n’a été trouvé."
+
+#: src/Job/DerivativeMediaTrait.php:101
 msgid ""
 "The command-line utility \"ffmpeg\", \"gs\" (ghostscript), and/or "
 "\"convert\"/\"magick\" (ImageMagick) should be installed and should be "
@@ -478,7 +494,7 @@ msgstr ""
 "(ImageMagick) doit être installé et disponible dans le chemin de la ligne de "
 "commande pour créer des fichiers dérivés."
 
-#: src/Job/DerivativeMediaTrait.php:115
+#: src/Job/DerivativeMediaTrait.php:142
 msgid ""
 "The derivative command \"{command}\" for {type} contains forbidden "
 "characters [$<>;&|%\"\\..]."
@@ -486,20 +502,20 @@ msgstr ""
 "La commande \"{command}\" pour {type} contient des caractères interdits "
 "[$<>;&|%\"\\..]."
 
-#: src/Job/DerivativeMediaTrait.php:127
+#: src/Job/DerivativeMediaTrait.php:153
 msgid ""
 "The derivative pattern \"{pattern}\" for {type} does not create a real path."
 msgstr ""
 "Le modèle de chemin dérivé \"{pattern}\" pour {type} ne permet pas de créer "
 "un chemin réel."
 
-#: src/Job/DerivativeMediaTrait.php:139
+#: src/Job/DerivativeMediaTrait.php:164
 msgid "A local store is required to derivate media currently."
 msgstr ""
 "Un espace de stockage local est nécessaire pour dériver les médias "
 "actuellement."
 
-#: src/Job/DerivativeMediaTrait.php:172
+#: src/Job/DerivativeMediaTrait.php:201
 msgid ""
 "The command-line utility \"ffmpeg\" should be installed and should be "
 "available in the cli path to make derivatives."
@@ -507,7 +523,7 @@ msgstr ""
 "L’utilitaire en ligne de commande « ffmpeg » doit être installé et "
 "disponible dans le chemin de la ligne de commande."
 
-#: src/Job/DerivativeMediaTrait.php:183
+#: src/Job/DerivativeMediaTrait.php:212
 msgid ""
 "The command-line utility \"gs\" (ghostscript) should be installed and should "
 "be available in the cli path to make derivatives."
@@ -516,7 +532,7 @@ msgstr ""
 "disponible dans le chemin de la ligne de commande pour faire des fichiers "
 "dérivés."
 
-#: src/Job/DerivativeMediaTrait.php:194
+#: src/Job/DerivativeMediaTrait.php:223
 msgid ""
 "The command-line utility \"magick\" or \"convert\" (ImageMagick) should be "
 "installed and should be available in the cli path to make image derivatives."
@@ -525,26 +541,34 @@ msgstr ""
 "disponible dans le chemin de la ligne de commande pour créer des images "
 "dérivés."
 
-#: src/Job/DerivativeMediaTrait.php:206 src/Job/DerivativeMediaTrait.php:409
+#: src/Job/DerivativeMediaTrait.php:246
+msgid ""
+"Media #{media_id}: skipped, because it is being processed by another job."
+msgstr ""
+"Média #{media_id} : ignoré, car il est en cours de traitement par une autre "
+"tâche."
+
+#: src/Job/DerivativeMediaTrait.php:275 src/Job/DerivativeMediaTrait.php:363
+#: src/Job/DerivativeMediaTrait.php:842
 msgid "Media #{media_id}: the original file does not exist ({filename})"
 msgstr "Média #{media_id} : le fichier original n’existe pas ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:214 src/Job/DerivativeMediaTrait.php:417
+#: src/Job/DerivativeMediaTrait.php:283 src/Job/DerivativeMediaTrait.php:850
 msgid "Media #{media_id}: the original file is not readable ({filename})."
 msgstr ""
 "Média #{media_id} : le fichier original ne peut pas être lu ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:226 src/Job/DerivativeMediaTrait.php:429
+#: src/Job/DerivativeMediaTrait.php:296 src/Job/DerivativeMediaTrait.php:862
 msgid "Media #{media_id}: Process stopped."
 msgstr "Média #{media_id} : traitement arrêté."
 
-#: src/Job/DerivativeMediaTrait.php:242 src/Job/DerivativeMediaTrait.php:445
+#: src/Job/DerivativeMediaTrait.php:312 src/Job/DerivativeMediaTrait.php:878
 msgid "Media #{media_id}: the output cannot be the original folder."
 msgstr ""
 "Média #{media_id} : le dossier d’écriture ne peut pas être le dossier "
 "original."
 
-#: src/Job/DerivativeMediaTrait.php:251 src/Job/DerivativeMediaTrait.php:454
+#: src/Job/DerivativeMediaTrait.php:321 src/Job/DerivativeMediaTrait.php:887
 msgid ""
 "Media #{media_id}: the derivative pattern \"{pattern}\" does not create a "
 "real path."
@@ -552,38 +576,38 @@ msgstr ""
 "Média #{media_id} : le modèle de chemin \"{pattern}\" ne correspond pas à un "
 "vrai chemin."
 
-#: src/Job/DerivativeMediaTrait.php:259 src/Job/DerivativeMediaTrait.php:271
-#: src/Job/DerivativeMediaTrait.php:280
+#: src/Job/DerivativeMediaTrait.php:329 src/Job/DerivativeMediaTrait.php:342
+#: src/Job/DerivativeMediaTrait.php:352
 msgid "Media #{media_id}: derivative media is not writeable ({filename})."
 msgstr ""
 "Média #{media_id} : le fichier dérivé ne peut pas être écrit ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:302
+#: src/Job/DerivativeMediaTrait.php:385
 msgid "Media #{media_id}: existing derivative media removed ({filename})."
 msgstr ""
 "Média #{media_id} : le fichier dérivé existant a été supprimé ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:308
+#: src/Job/DerivativeMediaTrait.php:391
 msgid "Media #{media_id}: creating derivative media \"{filename}\"."
 msgstr "Média #{media_id} : création du fichier dérivé \"{filename}\"."
 
-#: src/Job/DerivativeMediaTrait.php:332
+#: src/Job/DerivativeMediaTrait.php:415
 msgid "Media #{media_id}: derivative media cannot be created ({filename})."
 msgstr ""
 "Média #{media_id} : le fichier dérivé ne peut pas être créé ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:341
+#: src/Job/DerivativeMediaTrait.php:425
 msgid ""
 "Media #{media_id}: Output results for \"{filename}\":\n"
 "{output}"
 msgstr ""
 "Média #{media_id} : Sortie de la commande pour \"{filename}\": {output}"
 
-#: src/Job/DerivativeMediaTrait.php:349
+#: src/Job/DerivativeMediaTrait.php:433
 msgid "Media #{media_id}: derivative media is empty ({filename})."
 msgstr "Média #{media_id} : le fichier dérivé est vide ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:362
+#: src/Job/DerivativeMediaTrait.php:447
 msgid ""
 "Media #{media_id}: derivative media is not an image, audio, video, or pdf, "
 "but \"{mediatype}\" ({filename})."
@@ -591,26 +615,109 @@ msgstr ""
 "Média #{media_id} : le fichier dérivé n’est pas un fichier image, audio, "
 "vidéo, ou pdf, mais « {mediatype} » ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:373
+#: src/Job/DerivativeMediaTrait.php:458
 msgid "Media #{media_id}: derivative media cannot be stored ({filename})."
 msgstr ""
 "Média #{media_id} : le fichier dérivé ne peut pas être enregistré "
 "({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:388
+#: src/Job/DerivativeMediaTrait.php:474
 msgid "Media #{media_id}: derivative media created ({filename})."
 msgstr "Média #{media_id} : le fichier dérivé a été créé ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:472
+#: src/Job/DerivativeMediaTrait.php:521
+msgid ""
+"Media #{media_id}: the duration of the original file cannot be determined, "
+"so it is kept ({filename})."
+msgstr ""
+"Média #{media_id} : la durée du fichier original ne peut pas être "
+"déterminée, il est donc conservé ({filename})."
+
+#: src/Job/DerivativeMediaTrait.php:530
+msgid ""
+"Media #{media_id}: the tracks of the original file cannot be determined, so "
+"it is kept ({filename})."
+msgstr ""
+"Média #{media_id} : les pistes du fichier original ne peuvent pas être "
+"déterminées, il est donc conservé ({filename})."
+
+#: src/Job/DerivativeMediaTrait.php:550 src/Job/DerivativeMediaTrait.php:661
+msgid ""
+"Media #{media_id}: the derivative file is missing or invalid, so the "
+"original file is kept ({filename})."
+msgstr ""
+"Média #{media_id} : le fichier dérivé est absent ou invalide, le fichier "
+"original est donc conservé ({filename})."
+
+#: src/Job/DerivativeMediaTrait.php:593
+msgid ""
+"Media #{media_id}: the original file was replaced by its derivative, but the "
+"media cannot be saved, so its size and hash are obsolete ({filename})."
+msgstr ""
+"Média #{media_id} : le fichier original a été remplacé par son dérivé, mais "
+"le média ne peut pas être enregistré, sa taille et son empreinte sont donc "
+"obsolètes ({filename})."
+
+#: src/Job/DerivativeMediaTrait.php:603
+msgid ""
+"Media #{media_id}: the media cannot be saved, so the original file is kept "
+"({filename})."
+msgstr ""
+"Média #{media_id} : le média ne peut pas être enregistré, le fichier "
+"original est donc conservé ({filename})."
+
+#: src/Job/DerivativeMediaTrait.php:614
+msgid "Media #{media_id}: an obsolete file cannot be deleted ({filename})."
+msgstr ""
+"Média #{media_id} : un fichier obsolète ne peut pas être supprimé "
+"({filename})."
+
+#: src/Job/DerivativeMediaTrait.php:622
+msgid ""
+"Media #{media_id}: original file \"{filename}\" replaced by \"{new_filename}"
+"\"."
+msgstr ""
+"Média #{media_id} : fichier original « {filename} » remplacé par "
+"« {new_filename} »."
+
+#: src/Job/DerivativeMediaTrait.php:627
+msgid "Media #{media_id}: original file \"{filename}\" deleted."
+msgstr "Média #{media_id} : fichier original « {filename} » supprimé."
+
+#: src/Job/DerivativeMediaTrait.php:647
+msgid ""
+"Media #{media_id}: a local store is required to replace the original file, "
+"so it is kept."
+msgstr ""
+"Média #{media_id} : un stockage local est nécessaire pour remplacer le "
+"fichier original, il est donc conservé."
+
+#: src/Job/DerivativeMediaTrait.php:684
+msgid ""
+"Media #{media_id}: the derivative file cannot be stored as original "
+"({filename})."
+msgstr ""
+"Média #{media_id} : le fichier dérivé ne peut pas être enregistré comme "
+"original ({filename})."
+
+#: src/Job/DerivativeMediaTrait.php:750
+msgid ""
+"Media #{media_id}: skipped, because the original file was already processed "
+"after derivation ({action})."
+msgstr ""
+"Média #{media_id} : ignoré, car le fichier original a déjà été traité après "
+"dérivation ({action})."
+
+#: src/Job/DerivativeMediaTrait.php:905
 msgid "Media #{media_id}: the derivative file is not readable ({filename})."
 msgstr ""
 "Média #{media_id} : le fichier dérivé ne peut pas être lu ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:483
+#: src/Job/DerivativeMediaTrait.php:916
 msgid "Media #{media_id}: the derivative file is empty ({filename})."
 msgstr "Média #{media_id} : le fichier dérivé est vide ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:500
+#: src/Job/DerivativeMediaTrait.php:933
 msgid ""
 "Media #{media_id}: derivative media is not audio, video, or pdf, but "
 "\"{mediatype}\" ({filename})."
@@ -618,7 +725,7 @@ msgstr ""
 "Média #{media_id} : le fichier dérivé n’est pas un fichier audio, vidéo, ou "
 "pdf, mais « {mediatype} » ({filename})."
 
-#: src/Job/DerivativeMediaTrait.php:511
+#: src/Job/DerivativeMediaTrait.php:944
 msgid "Media #{media_id}: derivative media file metadata stored ({filename})."
 msgstr ""
 "Média #{media_id} : les métadonnées du fichier dérivé ont été enregistrées "
@@ -659,7 +766,7 @@ msgstr ""
 "Traitement lancé pour la création des fichiers dérivés de {total_process} "
 "médias (sur un total de {total} médias)."
 
-#: src/Job/DerivativeMediaFile.php:159
+#: src/Job/DerivativeMediaFile.php:161
 msgid ""
 "The job \"Derivative Media\" was stopped: {count}/{total} resources "
 "processed."
@@ -667,11 +774,11 @@ msgstr ""
 "La tâche \"Médias dérivés\" a été arrêtée : {count}/{total} ressources "
 "traitées."
 
-#: src/Job/DerivativeMediaFile.php:166
+#: src/Job/DerivativeMediaFile.php:171
 msgid "Media #{media_id} ({count}/{total}): creating derivative files."
 msgstr "Média #{media_id} ({count}/{total}) : création des fichiers dérivés."
 
-#: src/Job/DerivativeMediaFile.php:178
+#: src/Job/DerivativeMediaFile.php:191
 msgid ""
 "Media #{media_id} ({count}/{total}): The media is not an image, an audio, a "
 "video, or a pdf file."
@@ -679,11 +786,11 @@ msgstr ""
 "Média #{media_id} ({count}/{total}) : le média n’est pas un fichier image, "
 "audio, vidéo ou pdf."
 
-#: src/Job/DerivativeMediaFile.php:220
+#: src/Job/DerivativeMediaFile.php:231
 msgid "Digital object #{do_id}: creating derivative files."
 msgstr "Objet numérique #{do_id} : création des fichiers dérivés."
 
-#: src/Job/DerivativeMediaFile.php:236
+#: src/Job/DerivativeMediaFile.php:250
 msgid ""
 "End of the creation of derivative files: {count}/{total} processed, "
 "{skipped} skipped, {succeed} succeed, {failed} failed."
@@ -722,20 +829,20 @@ msgstr ""
 "Média #{media_id} ({count}/{total}) : enregistrement des métadonnées des "
 "fichiers dérivés."
 
-#: src/Job/DerivativeMediaMetadata.php:165
+#: src/Job/DerivativeMediaMetadata.php:168
 msgid ""
 "Media #{media_id} ({count}/{total}): The media is not an audio or video file."
 msgstr ""
 "Média #{media_id} ({count}/{total}) : le média n’est pas un fichier audio ou "
 "vidéo."
 
-#: src/Job/DerivativeMediaMetadata.php:208
+#: src/Job/DerivativeMediaMetadata.php:211
 msgid "Digital object #{do_id}: storing metadata of derivative files."
 msgstr ""
 "Objet numérique #{do_id} : enregistrement des métadonnées des fichiers "
 "dérivés."
 
-#: src/Job/DerivativeMediaMetadata.php:224
+#: src/Job/DerivativeMediaMetadata.php:230
 msgid ""
 "End of the process to store metadata of derivative files: {count}/{total} "
 "processed, {skipped} skipped, {succeed} succeed, {failed} failed."
@@ -878,37 +985,93 @@ msgstr ""
 
 #: src/Form/SettingsFieldset.php:108
 msgid "Append original image"
-msgstr "Ajouter l'image originale"
+msgstr "Ajouter l’image originale"
 
 #: src/Form/SettingsFieldset.php:119
 msgid "Audio converters"
 msgstr "Convertisseurs audio"
 
-#: src/Form/SettingsFieldset.php:120 src/Form/SettingsFieldset.php:147
+#: src/Form/SettingsFieldset.php:120 src/Form/SettingsFieldset.php:164
 msgid ""
 "Each converter is one row with a filepath pattern, a \"=\", and the ffmpeg "
-"command (without file)."
+"command (without file). The order matters when the original is replaced or "
+"deleted (see below)."
 msgstr ""
-"Chaque convertisseur correspond à une ligne avec un modèle de chemin, un "
-"\"=\", et la commande ffmpeg (sans le fichier)."
+"Chaque convertisseur est une ligne avec un modèle de chemin de fichier, un "
+"« = » et la commande ffmpeg (sans fichier). L’ordre compte lorsque "
+"l’original est remplacé ou supprimé (voir ci-dessous)."
 
 #: src/Form/SettingsFieldset.php:134
 msgid "Append original audio"
 msgstr "Ajouter l’audio originale"
 
+#: src/Form/SettingsFieldset.php:145
+msgid "Original audio after derivation"
+msgstr "Fichier audio original après dérivation"
+
 #: src/Form/SettingsFieldset.php:146
+msgid ""
+"The order of the audio converters matters. Replace: the derivative of the "
+"first converter becomes the original, so put the best quality one first (mp3 "
+"in the default list). Delete: the derivatives become the only files and the "
+"first one is used for the download link. Applied only when all derivatives "
+"are created and checked (size, duration, media type and tracks). The "
+"thumbnails and the source name are kept. Irreversible: the derivatives "
+"cannot be recreated from the source."
+msgstr ""
+"L’ordre des convertisseurs audio compte. Remplacer : le dérivé du premier "
+"convertisseur devient l’original, placez donc en premier celui de meilleure "
+"qualité (mp3 dans la liste par défaut). Supprimer : les dérivés deviennent "
+"les seuls fichiers et le premier sert au lien de téléchargement. Appliqué "
+"seulement lorsque tous les dérivés sont créés et vérifiés (taille, durée, "
+"type de média et pistes). Les vignettes et le nom source sont conservés. "
+"Irréversible : les dérivés ne pourront pas être recréés à partir de la "
+"source."
+
+#: src/Form/SettingsFieldset.php:148 src/Form/SettingsFieldset.php:192
+msgid "Keep"
+msgstr "Conserver"
+
+#: src/Form/SettingsFieldset.php:149 src/Form/SettingsFieldset.php:193
+msgid "Replace by the derivative of the first converter"
+msgstr "Remplacer par le dérivé du premier convertisseur"
+
+#: src/Form/SettingsFieldset.php:163
 msgid "Video converters"
 msgstr "Convertisseurs vidéo"
 
-#: src/Form/SettingsFieldset.php:161
+#: src/Form/SettingsFieldset.php:178
 msgid "Append original video"
 msgstr "Ajouter la vidéo originale"
 
-#: src/Form/SettingsFieldset.php:173
+#: src/Form/SettingsFieldset.php:189
+msgid "Original video after derivation"
+msgstr "Fichier vidéo original après dérivation"
+
+#: src/Form/SettingsFieldset.php:190
+msgid ""
+"The order of the video converters matters. Replace: the derivative of the "
+"first converter becomes the original, so put the best quality one first (in "
+"the default list, move the mp4 row before the webm row). Delete: the "
+"derivatives become the only files and the first one is used for the download "
+"link. Applied only when all derivatives are created and checked (size, "
+"duration, media type and tracks). The thumbnails and the source name are "
+"kept. Irreversible: the derivatives cannot be recreated from the source."
+msgstr ""
+"L’ordre des convertisseurs vidéo compte. Remplacer : le dérivé du premier "
+"convertisseur devient l’original, placez donc en premier celui de meilleure "
+"qualité (dans la liste par défaut, déplacez la ligne mp4 avant la ligne "
+"webm). Supprimer : les dérivés deviennent les seuls fichiers et le premier "
+"sert au lien de téléchargement. Appliqué seulement lorsque tous les dérivés "
+"sont créés et vérifiés (taille, durée, type de média et pistes). Les "
+"vignettes et le nom source sont conservés. Irréversible : les dérivés ne "
+"pourront pas être recréés à partir de la source."
+
+#: src/Form/SettingsFieldset.php:207
 msgid "Pdf converters"
 msgstr "Convertisseurs pdf"
 
-#: src/Form/SettingsFieldset.php:174
+#: src/Form/SettingsFieldset.php:208
 msgid ""
 "Each converter is one row with a filepath pattern, a \"=\", and the gs "
 "command (ghostscript, without file)."
@@ -916,17 +1079,17 @@ msgstr ""
 "Chaque convertisseur correspond à une ligne avec un modèle de chemin, un "
 "\"=\", et la commande gs (ghostscript, sans le fichier)."
 
-#: src/Form/SettingsFieldset.php:188
+#: src/Form/SettingsFieldset.php:222
 msgid "OCR language for pdf (ocrmypdf)"
 msgstr "Langue ocr pour les fichiers pdf (ocrmypdf)"
 
-#: src/Form/SettingsFieldset.php:189
+#: src/Form/SettingsFieldset.php:223
 msgid ""
 "Tesseract language codes, e.g. \"fra+eng\". Used when building a pdf from "
 "images or when the pdf has no text layer. Requires ocrmypdf."
 msgstr ""
 "Codes de langue Tesseract, par exemple « fra+eng ». Utilisés lors de la "
-"création d'un pdf à partir d'images ou lorsque le pdf ne comporte pas de "
+"création d’un pdf à partir d’images ou lorsque le pdf ne comporte pas de "
 "couche texte. Nécessite ocrmypdf."
 
 #: src/Form/ConfigForm.php:20
