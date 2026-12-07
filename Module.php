@@ -754,14 +754,12 @@ class Module extends AbstractModule
 
     public function afterDeleteMedia(Event $event): void
     {
+        // The original may have been deleted after derivation, so the
+        // derivatives are the only files and must be removed with the media.
         /** @var \Omeka\Entity\Media $media */
         $media = $event->getTarget();
-        if (!$this->isManaged($media)) {
-            return;
-        }
-
         $data = $media->getData();
-        if (empty($data['derivative'])) {
+        if (empty($data['derivative']) || !is_array($data['derivative'])) {
             return;
         }
 
@@ -770,8 +768,10 @@ class Module extends AbstractModule
         /** @var \Omeka\File\Store\StoreInterface $store */
         $store = $services->get('Omeka\File\Store');
         foreach ($data['derivative'] as $folder => $derivative) {
-            $storagePath = $folder . '/' . $derivative['filename'];
-            $store->delete($storagePath);
+            if ($folder === 'original' || empty($derivative['filename'])) {
+                continue;
+            }
+            $store->delete($folder . '/' . $derivative['filename']);
         }
 
         // TODO See update media.
