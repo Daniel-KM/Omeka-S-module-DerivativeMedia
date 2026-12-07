@@ -136,6 +136,9 @@ return [
                 'group' => 'heavy',
                 'merge' => ['media_ids'],
             ],
+            'DerivativeMedia\Job\DerivativeMediaFile' => [
+                'group' => 'heavy',
+            ],
         ],
     ],
 ];
