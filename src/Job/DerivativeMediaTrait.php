@@ -956,7 +956,7 @@ trait DerivativeMediaTrait
      * @param Media|\DigitalObject\Entity\DigitalObject $media
      * @todo Store size for performance and hash for security. Or create a new table?
      */
-    protected function storeMetadata(Media $media, string $folder, ?string $basename = null, ?string $mediaType = null)
+    protected function storeMetadata(Resource $media, string $folder, ?string $basename = null, ?string $mediaType = null)
     {
         // Prepare media data.
         $mediaData = $media->getData();
