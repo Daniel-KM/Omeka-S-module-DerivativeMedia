@@ -2,6 +2,7 @@
 
 namespace DerivativeMedia\Job;
 
+use Common\Job\Exception\RuntimeException;
 use Laminas\Filter\RealPath;
 use Omeka\Entity\Media;
 use Omeka\Entity\Resource;
@@ -96,11 +97,9 @@ trait DerivativeMediaTrait
         $this->hasImageMagick = $checkImageMagick();
 
         if (!$this->hasFfmpeg && !$this->hasGhostscript && !$this->hasImageMagick) {
-            $message = new \Omeka\Stdlib\Message(
+            throw new RuntimeException(
                 'The command-line utility "ffmpeg", "gs" (ghostscript), and/or "convert"/"magick" (ImageMagick) should be installed and should be available in the cli path to make derivatives.' // @translate
             );
-            $this->logger->err($message);
-            return;
         }
 
         $removeCommented = function ($v, $k) {
@@ -139,11 +138,10 @@ trait DerivativeMediaTrait
                     || mb_strpos($command, '\\') !== false
                     || mb_strpos($command, '..') !== false
                 ) {
-                    $this->logger->err(
+                    throw new RuntimeException(
                         'The derivative command "{command}" for {type} contains forbidden characters [$<>;&|%"\\..].', // @translate
                         ['command' => $command, 'type' => $type]
                     );
-                    return false;
                 }
 
                 if (!mb_strlen($pattern)
@@ -151,11 +149,10 @@ trait DerivativeMediaTrait
                     || mb_substr($pattern, 0, 1) === '/'
                     || mb_strpos($pattern, '..') !== false
                 ) {
-                    $this->logger->err(
+                    throw new RuntimeException(
                         'The derivative pattern "{pattern}" for {type} does not create a real path.', // @translate
                         ['pattern' => $pattern, 'type' => $type]
                     );
-                    return false;
                 }
             }
         }
@@ -163,10 +160,9 @@ trait DerivativeMediaTrait
         // Note: ffmpeg supports urls as input and output.
         $this->store = $services->get('Omeka\File\Store');
         if (!($this->store instanceof \Omeka\File\Store\Local)) {
-            $this->logger->err(
+            throw new RuntimeException(
                 'A local store is required to derivate media currently.' // @translate
             );
-            return false;
         }
 
         $this->basePath = $services->get('Config')['file_store']['local']['base_path'] ?: (OMEKA_PATH . '/files');

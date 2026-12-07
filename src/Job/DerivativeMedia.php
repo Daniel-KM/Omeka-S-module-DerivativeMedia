@@ -2,6 +2,7 @@
 
 namespace DerivativeMedia\Job;
 
+use Common\Job\Exception\RuntimeException;
 use Omeka\Api\Exception\NotFoundException;
 use Omeka\Job\AbstractJob;
 
@@ -27,13 +28,12 @@ class DerivativeMedia extends AbstractJob
         // A single media is kept for compatibility with previous versions.
         $mediaIds = array_filter(array_map('intval', $this->getArg('media_ids') ?: [$this->getArg('media_id')]));
         if (!$mediaIds) {
-            $this->job->setStatus(\Omeka\Entity\Job::STATUS_ERROR);
-            $this->logger->err(
+            throw new RuntimeException(
                 'No media was set, so no derivative to create.' // @translate
             );
-            return;
         }
 
+        $totalNotFound = 0;
         foreach ($mediaIds as $mediaId) {
             if ($this->shouldStop()) {
                 $this->logger->warn(
@@ -54,6 +54,7 @@ class DerivativeMedia extends AbstractJob
                         'No media or digital object #{media_id}: no derivative media to create.', // @translate
                         ['media_id' => $mediaId]
                     );
+                    ++$totalNotFound;
                     continue;
                 }
             }
@@ -67,6 +68,13 @@ class DerivativeMedia extends AbstractJob
             }
 
             $this->derivateMedia($media);
+        }
+
+        if ($totalNotFound === count($mediaIds)) {
+            throw new RuntimeException(
+                'None of the {total} media was found.', // @translate
+                ['total' => $totalNotFound]
+            );
         }
     }
 }
