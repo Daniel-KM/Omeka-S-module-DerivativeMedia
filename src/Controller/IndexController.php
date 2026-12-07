@@ -154,11 +154,21 @@ class IndexController extends \Omeka\Controller\IndexController
             }
         }
 
-        // Send the file.
-        return $this->sendFile($filepath, [
+        // Send the file. It may be removed or emptied by another process since
+        // the check.
+        $response = $this->sendFile($filepath, [
             'content_type' => Module::DERIVATIVES[$type]['mediatype'],
             'disposition_mode' => 'attachment',
             'cache' => true,
+            'skip_empty_file' => true,
+        ]);
+        if ($response) {
+            return $response;
+        }
+        $this->getResponse()->setStatusCode(Response::STATUS_CODE_500);
+        return new JsonModel([
+            'status' => 'error',
+            'message' => $this->translate('This derivative files of this item cannot be prepared.'), // @translate
         ]);
     }
 
