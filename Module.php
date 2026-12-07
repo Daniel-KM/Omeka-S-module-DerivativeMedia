@@ -313,6 +313,9 @@ class Module extends AbstractModule
 
     protected function postInstall(): void
     {
+        // The subtitles are used as tracks of the videos.
+        $this->allowMediaTypes(['application/x-subrip', 'text/vtt'], ['srt', 'vtt']);
+
         $services = $this->getServiceLocator();
         $messenger = $services->get('ControllerPluginManager')->get('messenger');
         $urlHelper = $services->get('ViewHelperManager')->get('url');
