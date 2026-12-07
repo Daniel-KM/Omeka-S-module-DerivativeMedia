@@ -193,3 +193,11 @@ if (version_compare($oldVersion, '3.4.18', '<')) {
         $messenger->addNotice($message);
     }
 }
+
+if (version_compare($oldVersion, '3.4.19', '<')) {
+    $this->allowMediaTypes(['application/x-subrip', 'text/vtt'], ['srt', 'vtt']);
+    $message = new PsrMessage(
+        'The subtitles of the videos (WebVTT and SubRip files of the same item) are displayed as tracks of the player.' // @translate
+    );
+    $messenger->addSuccess($message);
+}
