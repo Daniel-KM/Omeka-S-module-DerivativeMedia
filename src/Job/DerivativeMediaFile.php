@@ -179,6 +179,9 @@ class DerivativeMediaFile extends AbstractJob
 
                 if ($this->isManaged($media)) {
                     $result = $this->derivateMedia($media);
+                    if (!$result && $this->isMediaSkipped) {
+                        continue;
+                    }
                     ++$totalProcessed;
                     $result
                         ? ++$totalSucceed
@@ -229,6 +232,9 @@ class DerivativeMediaFile extends AbstractJob
                             ['do_id' => $do->getId()]
                         );
                         $result = $this->derivateMedia($do);
+                        if (!$result && $this->isMediaSkipped) {
+                            continue;
+                        }
                         ++$totalProcessed;
                         $result ? ++$totalSucceed : ++$totalFailed;
                     }

@@ -156,6 +156,9 @@ class DerivativeMediaMetadata extends DerivativeMediaFile
 
                 if ($this->isManaged($media)) {
                     $result = $this->checkFilesAndStoreMetadata($media);
+                    if (!$result && $this->isMediaSkipped) {
+                        continue;
+                    }
                     ++$totalProcessed;
                     $result
                         ? ++$totalSucceed
@@ -209,6 +212,9 @@ class DerivativeMediaMetadata extends DerivativeMediaFile
                             ['do_id' => $do->getId()]
                         );
                         $result = $this->checkFilesAndStoreMetadata($do);
+                        if (!$result && $this->isMediaSkipped) {
+                            continue;
+                        }
                         ++$totalProcessed;
                         $result ? ++$totalSucceed : ++$totalFailed;
                     }

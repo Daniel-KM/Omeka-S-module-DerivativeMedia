@@ -75,6 +75,13 @@ trait DerivativeMediaTrait
      */
     protected $fileLock;
 
+    /**
+     * Set when the last media was skipped: locked or already processed.
+     *
+     * @var bool
+     */
+    protected $isMediaSkipped = false;
+
     protected function initialize()
     {
         $services = $this->getServiceLocator();
@@ -176,7 +183,8 @@ trait DerivativeMediaTrait
         static $errorGhostscript = false;
         static $errorImageMagick = false;
 
-        if ($this->isOriginalProcessed($media)) {
+        $this->isMediaSkipped = $this->isOriginalProcessed($media);
+        if ($this->isMediaSkipped) {
             return false;
         }
 
@@ -223,11 +231,21 @@ trait DerivativeMediaTrait
             return false;
         }
 
-        // Another job may process the same media, for example when the item is
-        // saved again during the encoding.
+        return $this->withMediaLock($media, fn () => $this->derivateMediaLocked($media, $commonType));
+    }
+
+    /**
+     * Run a process on a media locked against the other jobs.
+     *
+     * Another job may process the same media, for example when the item is
+     * saved again during the encoding. A locked media is skipped.
+     */
+    protected function withMediaLock(Resource $media, callable $process): bool
+    {
         $lockPath = $this->basePath . '/original/' . $media->getStorageId();
         $fileLock = $this->getFileLock();
         if (!$fileLock->acquire($lockPath)) {
+            $this->isMediaSkipped = true;
             $this->logger->notice(
                 'Media #{media_id}: skipped, because it is being processed by another job.', // @translate
                 ['media_id' => $media->getId()]
@@ -236,7 +254,13 @@ trait DerivativeMediaTrait
         }
 
         try {
-            return $this->derivateMediaLocked($media, $commonType);
+            // The entity may be stale when another job processed it before the
+            // lock.
+            if ($this->entityManager->contains($media)) {
+                $this->entityManager->refresh($media);
+            }
+            $this->isMediaSkipped = $this->isOriginalProcessed($media);
+            return !$this->isMediaSkipped && $process();
         } finally {
             $fileLock->release($lockPath);
         }
@@ -247,15 +271,6 @@ trait DerivativeMediaTrait
      */
     protected function derivateMediaLocked(Resource $media, string $commonType): bool
     {
-        // The entity may be stale when another job processed it before the
-        // lock.
-        if ($this->entityManager->contains($media)) {
-            $this->entityManager->refresh($media);
-        }
-        if ($this->isOriginalProcessed($media)) {
-            return false;
-        }
-
         $filename = $media->getFilename();
         $sourcePath = $this->basePath . '/original/' . $filename;
 
@@ -807,10 +822,21 @@ trait DerivativeMediaTrait
 
     protected function checkFilesAndStoreMetadata(Resource $media): bool
     {
+        $this->isMediaSkipped = $this->isOriginalProcessed($media);
+        if ($this->isMediaSkipped) {
+            return false;
+        }
+
         $mainMediaType = strtok((string) $media->getMediaType(), '/');
         if (empty($this->converters[$mainMediaType])) {
             return false;
         }
+
+        return $this->withMediaLock($media, fn () => $this->checkFilesAndStoreMetadataLocked($media, $mainMediaType));
+    }
+
+    protected function checkFilesAndStoreMetadataLocked(Resource $media, string $mainMediaType): bool
+    {
 
         $filename = $media->getFilename();
         $sourcePath = $this->basePath . '/original/' . $filename;
