@@ -2,6 +2,7 @@
 
 namespace DerivativeMediaTest\Form;
 
+use Common\Form\Element\OptionalRadio;
 use CommonTest\AbstractHttpControllerTestCase;
 use DerivativeMedia\Form\SettingsFieldset;
 use DerivativeMediaTest\DerivativeMediaTestTrait;
@@ -116,5 +117,28 @@ class SettingsFieldsetTest extends AbstractHttpControllerTestCase
         $formManager = $services->get('FormElementManager');
         $fieldset = $formManager->get(SettingsFieldset::class);
         $this->assertEquals('derivative-media', $fieldset->getAttribute('id'));
+    }
+
+    /**
+     * Test that the original action elements and defaults exist.
+     */
+    public function testOriginalActionElements(): void
+    {
+        $services = $this->getServiceLocator();
+        $formManager = $services->get('FormElementManager');
+        $fieldset = $formManager->get(SettingsFieldset::class);
+        $defaults = $services->get('Config')['derivativemedia']['settings'];
+
+        foreach (['audio', 'video'] as $type) {
+            $name = 'derivativemedia_original_' . $type;
+            $this->assertTrue($fieldset->has($name));
+            $element = $fieldset->get($name);
+            $this->assertInstanceOf(OptionalRadio::class, $element);
+            $this->assertSame(
+                ['keep', 'replace', 'delete'],
+                array_keys($element->getValueOptions())
+            );
+            $this->assertSame('keep', $defaults[$name]);
+        }
     }
 }
