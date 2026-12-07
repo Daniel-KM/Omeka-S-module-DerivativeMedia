@@ -77,19 +77,22 @@ $(function () {
             return false;
         });
 
+        // Create an element to force direct download.
+        const download = () => {
+            link.attr('href', url);
+            const el = document.createElement('a');
+            el.setAttribute('href', url);
+            el.setAttribute('download', link.attr('download'));
+            el.setAttribute('style', 'display: none;');
+            document.body.appendChild(el);
+            el.click();
+            document.body.removeChild(el);
+        };
+
         yes.addEventListener('click', () => {
             dialog.close();
             if (!link.hasClass('on-demand')) {
-                link.attr('href', url);
-                 // Create an element to force direct download
-                // link.click();
-                var el = document.createElement('a');
-                el.setAttribute('href', url);
-                el.setAttribute('download', link.attr('download'));
-                el.setAttribute('style', 'display: none;');
-                document.body.appendChild(el);
-                el.click();
-                document.body.removeChild(el);
+                download();
                 return true;
             }
             // Js forbids a click to a link, so send via ajax. Anyway, the
@@ -97,8 +100,10 @@ $(function () {
             // to send response immediatly.
             // link.addClass('demand-confirmed');
             $.get(url, {prepare: 1})
+                // The file was already prepared.
+                .done(download)
                 .fail(function() {
-                    // The fail is normal for now.
+                    // The fail is normal for now: the file is being created.
                     const dialogQueued = document.getElementById('derivative-queued');
                     const ok = document.getElementById('derivative-ok');
                     dialogQueued.showModal();

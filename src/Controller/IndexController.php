@@ -74,11 +74,10 @@ class IndexController extends \Omeka\Controller\IndexController
             && file_exists($filepath) && is_readable($filepath) && filesize($filepath)
             && $this->isUpToDate($item, $filepath, $type);
 
-        // In case a user reclicks the link.
+        // In case a user reclicks the link: the file can be downloaded.
         if ($prepare && $ready) {
-            $this->getResponse()->setStatusCode(Response::STATUS_CODE_500);
             return new JsonModel([
-                'status' => 'fail',
+                'status' => 'success',
                 'data' => [
                     'id' => $this->translate('This derivative is ready. Reload the page.'), // @translate
                 ],
@@ -114,13 +113,7 @@ class IndexController extends \Omeka\Controller\IndexController
             ) {
                 $ready = $this->createDerivative($type, $filepath, $item, $dataMedia, $force);
                 if ($ready === null) {
-                    $this->getResponse()->setStatusCode(Response::STATUS_CODE_500);
-                    return new JsonModel([
-                        'status' => 'fail',
-                        'data' => [
-                            'id' => $this->translate('This derivative is being created. Come back later.'), // @translate
-                        ],
-                    ]);
+                    return $this->pendingResponse();
                 }
                 if (!$ready) {
                     $this->getResponse()->setStatusCode(Response::STATUS_CODE_500);
@@ -144,13 +137,7 @@ class IndexController extends \Omeka\Controller\IndexController
                     $dispatcher = $this->jobDispatcher();
                     $dispatcher->dispatch(\DerivativeMedia\Job\CreateDerivatives::class, $args);
                 }
-                $this->getResponse()->setStatusCode(Response::STATUS_CODE_500);
-                return new JsonModel([
-                    'status' => 'fail',
-                    'data' => [
-                        'id' => $this->translate('This derivative is being created. Come back later.'), // @translate
-                    ],
-                ]);
+                return $this->pendingResponse();
             }
         }
 
@@ -169,6 +156,22 @@ class IndexController extends \Omeka\Controller\IndexController
         return new JsonModel([
             'status' => 'error',
             'message' => $this->translate('This derivative files of this item cannot be prepared.'), // @translate
+        ]);
+    }
+
+    /**
+     * The derivative is being created: temporarily unavailable.
+     */
+    protected function pendingResponse(): JsonModel
+    {
+        $response = $this->getResponse();
+        $response->setStatusCode(Response::STATUS_CODE_503);
+        $response->getHeaders()->addHeaderLine('Retry-After', '60');
+        return new JsonModel([
+            'status' => 'fail',
+            'data' => [
+                'id' => $this->translate('This derivative is being created. Come back later.'), // @translate
+            ],
         ]);
     }
 

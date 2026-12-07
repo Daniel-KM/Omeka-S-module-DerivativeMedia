@@ -118,6 +118,32 @@ class IndexControllerTest extends AbstractHttpControllerTestCase
     }
 
     /**
+     * A click on a derivative already prepared answers a success, so the file
+     * is downloaded by the script.
+     */
+    public function testPrepareReadyDerivativeReturnsSuccess(): void
+    {
+        $item = $this->createItem([
+            'dcterms:title' => [['type' => 'literal', '@value' => 'Test Item']],
+        ]);
+        $services = $this->getServiceLocator();
+        $services->get('Omeka\Settings')->set('derivativemedia_enable', ['zip']);
+        $config = $services->get('Config');
+        $basePath = $config['file_store']['local']['base_path'] ?: (OMEKA_PATH . '/files');
+        $filepath = $basePath . '/zip/' . $item->id() . '.zip';
+        @mkdir(dirname($filepath), 0775, true);
+        file_put_contents($filepath, 'zip');
+        try {
+            $this->dispatch('/derivative/' . $item->id() . '/zip?prepare=1');
+            $this->assertResponseStatusCode(200);
+            $json = json_decode($this->getResponse()->getContent(), true);
+            $this->assertSame('success', $json['status'] ?? null);
+        } finally {
+            @unlink($filepath);
+        }
+    }
+
+    /**
      * Test that disabled type returns 400.
      */
     public function testDisabledTypeReturnsBadRequest(): void
