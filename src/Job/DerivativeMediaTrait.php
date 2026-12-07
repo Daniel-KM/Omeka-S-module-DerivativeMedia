@@ -58,6 +58,23 @@ trait DerivativeMediaTrait
      */
     protected $converters;
 
+    /**
+     * Action on the original file after derivation, by type (audio, video).
+     *
+     * @var array
+     */
+    protected $originalActions = [];
+
+    /**
+     * @var string|false|null
+     */
+    protected $ffprobePath;
+
+    /**
+     * @var \Common\Stdlib\FileLock|null
+     */
+    protected $fileLock;
+
     protected function initialize()
     {
         $services = $this->getServiceLocator();
@@ -87,6 +104,10 @@ trait DerivativeMediaTrait
         $this->converters['audio'] = array_filter($settings->get('derivativemedia_converters_audio', []), $removeCommented, ARRAY_FILTER_USE_BOTH);
         $this->converters['video'] = array_filter($settings->get('derivativemedia_converters_video', []), $removeCommented, ARRAY_FILTER_USE_BOTH);
         $this->converters['pdf'] = array_filter($settings->get('derivativemedia_converters_pdf', []), $removeCommented, ARRAY_FILTER_USE_BOTH);
+        $this->originalActions = [
+            'audio' => (string) $settings->get('derivativemedia_original_audio', 'keep'),
+            'video' => (string) $settings->get('derivativemedia_original_video', 'keep'),
+        ];
         if (empty(array_filter($this->converters))) {
             return false;
         }
@@ -155,6 +176,10 @@ trait DerivativeMediaTrait
         static $errorGhostscript = false;
         static $errorImageMagick = false;
 
+        if ($this->isOriginalProcessed($media)) {
+            return false;
+        }
+
         $mediaType = (string) $media->getMediaType();
         $mainMediaType = strtok($mediaType, '/');
         $commonType = in_array($mainMediaType, ['image', 'audio', 'video'])
@@ -198,6 +223,39 @@ trait DerivativeMediaTrait
             return false;
         }
 
+        // Another job may process the same media, for example when the item is
+        // saved again during the encoding.
+        $lockPath = $this->basePath . '/original/' . $media->getStorageId();
+        $fileLock = $this->getFileLock();
+        if (!$fileLock->acquire($lockPath)) {
+            $this->logger->notice(
+                'Media #{media_id}: skipped, because it is being processed by another job.', // @translate
+                ['media_id' => $media->getId()]
+            );
+            return false;
+        }
+
+        try {
+            return $this->derivateMediaLocked($media, $commonType);
+        } finally {
+            $fileLock->release($lockPath);
+        }
+    }
+
+    /**
+     * Create the derivatives of a media locked by the current process.
+     */
+    protected function derivateMediaLocked(Resource $media, string $commonType): bool
+    {
+        // The entity may be stale when another job processed it before the
+        // lock.
+        if ($this->entityManager->contains($media)) {
+            $this->entityManager->refresh($media);
+        }
+        if ($this->isOriginalProcessed($media)) {
+            return false;
+        }
+
         $filename = $media->getFilename();
         $sourcePath = $this->basePath . '/original/' . $filename;
 
@@ -219,6 +277,7 @@ trait DerivativeMediaTrait
 
         $realpath = new RealPath(false);
 
+        $isComplete = true;
         $storageId = $media->getStorageId();
         foreach ($this->converters[$commonType] as $pattern => $command) {
             if ($this->shouldStop()) {
@@ -259,6 +318,7 @@ trait DerivativeMediaTrait
                     'Media #{media_id}: derivative media is not writeable ({filename}).', // @translate
                     ['media_id' => $media->getId(), 'filename' => $storageName]
                 );
+                $isComplete = false;
                 continue;
             }
 
@@ -271,6 +331,7 @@ trait DerivativeMediaTrait
                         'Media #{media_id}: derivative media is not writeable ({filename}).', // @translate
                         ['media_id' => $media->getId(), 'filename' => $storageName]
                     );
+                    $isComplete = false;
                     continue;
                 }
             } else {
@@ -280,17 +341,28 @@ trait DerivativeMediaTrait
                         'Media #{media_id}: derivative media is not writeable ({filename}).', // @translate
                         ['media_id' => $media->getId(), 'filename' => $storageName]
                     );
+                    $isComplete = false;
                     continue;
                 }
+            }
+
+            // An existing derivative may be the only copy of the file.
+            if (!is_file($sourcePath)) {
+                $this->logger->warn(
+                    'Media #{media_id}: the original file does not exist ({filename})', // @translate
+                    ['media_id' => $media->getId(), 'filename' => 'original/' . $filename]
+                );
+                return false;
             }
 
             $mediaData = $media->getData();
 
             // Remove existing file in order to keep database sync in all cases.
+            $fileExists = file_exists($derivativePath);
             if ($folder !== 'original'
-                && ($fileExists = file_exists($derivativePath)
-                    || (!empty($mediaData) && !empty($mediaData['derivative']) && array_key_exists($folder, $mediaData['derivative'])
-                ))
+                && ($fileExists
+                    || (!empty($mediaData['derivative']) && array_key_exists($folder, $mediaData['derivative']))
+                )
             ) {
                 if ($fileExists) {
                     $this->store->delete($storageName);
@@ -332,7 +404,8 @@ trait DerivativeMediaTrait
                     'Media #{media_id}: derivative media cannot be created ({filename}).', // @translate
                     ['media_id' => $media->getId(), 'filename' => $storageName]
                 );
-                $tempFile->delete();
+                @unlink($tempPath);
+                $isComplete = false;
                 continue;
             }
 
@@ -349,7 +422,8 @@ trait DerivativeMediaTrait
                     'Media #{media_id}: derivative media is empty ({filename}).', // @translate
                     ['media_id' => $media->getId(), 'filename' => $storageName]
                 );
-                $tempFile->delete();
+                @unlink($tempPath);
+                $isComplete = false;
                 continue;
             }
 
@@ -374,6 +448,7 @@ trait DerivativeMediaTrait
                     ['media_id' => $media->getId(), 'filename' => $storageName]
                 );
                 $tempFile->delete();
+                $isComplete = false;
                 continue;
             }
 
@@ -390,8 +465,344 @@ trait DerivativeMediaTrait
             );
         }
 
+        if ($isComplete
+            && $media instanceof Media
+            && in_array($commonType, ['audio', 'video'])
+        ) {
+            $this->processOriginal($media, $commonType);
+        }
+
         unset($media);
         return true;
+    }
+
+    /**
+     * Keep, replace or delete the original file once derivatives are valid.
+     *
+     * The action is irreversible, so it is applied only when every derivative
+     * configured for the type exists, is recorded and has the same duration.
+     */
+    protected function processOriginal(Media $media, string $commonType): void
+    {
+        $action = $this->originalActions[$commonType] ?? 'keep';
+        if (!in_array($action, ['replace', 'delete'], true)
+            || empty($this->converters[$commonType])
+            || !$this->isManaged($media)
+        ) {
+            return;
+        }
+
+        $mediaData = $media->getData() ?: [];
+        if (!empty($mediaData['derivative_original'])) {
+            return;
+        }
+
+        $mediaId = $media->getId();
+        $filename = $media->getFilename();
+        $sourcePath = $this->basePath . '/original/' . $filename;
+        if (!is_file($sourcePath)) {
+            return;
+        }
+
+        $sourceDuration = $this->mediaDuration($sourcePath);
+        if ($sourceDuration === null) {
+            $this->logger->warn(
+                'Media #{media_id}: the duration of the original file cannot be determined, so it is kept ({filename}).', // @translate
+                ['media_id' => $mediaId, 'filename' => 'original/' . $filename]
+            );
+            return;
+        }
+
+        $sourceStreams = $this->mediaStreams($sourcePath);
+        if (!$sourceStreams) {
+            $this->logger->warn(
+                'Media #{media_id}: the tracks of the original file cannot be determined, so it is kept ({filename}).', // @translate
+                ['media_id' => $mediaId, 'filename' => 'original/' . $filename]
+            );
+            return;
+        }
+
+        $storageId = $media->getStorageId();
+        $derivatives = [];
+        foreach (array_keys($this->converters[$commonType]) as $pattern) {
+            $pattern = trim((string) $pattern);
+            $position = mb_strpos($pattern, '/{filename}.');
+            $folder = mb_substr($pattern, 0, $position);
+            $basename = str_replace('{filename}', $storageId, mb_substr($pattern, $position + 1));
+            $storageName = $folder . '/' . $basename;
+            $derivativePath = $this->basePath . '/' . $storageName;
+            if ($folder === 'original'
+                || ($mediaData['derivative'][$folder]['filename'] ?? null) !== $basename
+                || !$this->isValidDerivative($derivativePath, $sourceDuration, $sourceStreams, $commonType)
+            ) {
+                $this->logger->warn(
+                    'Media #{media_id}: the derivative file is missing or invalid, so the original file is kept ({filename}).', // @translate
+                    ['media_id' => $mediaId, 'filename' => $storageName]
+                );
+                return;
+            }
+            $derivatives[$folder] = [
+                'basename' => $basename,
+                'storage_name' => $storageName,
+                'path' => $derivativePath,
+            ];
+        }
+
+        // Files are removed only after the flush: an orphan file is safer than
+        // a media pointing to a missing file.
+        $folder = null;
+        $newFilename = $filename;
+        $obsoletes = ['original/' . $filename];
+        if ($action === 'replace') {
+            $folder = (string) array_key_first($derivatives);
+            if (!$this->replaceOriginal($media, $folder, $derivatives[$folder])) {
+                return;
+            }
+            $newFilename = $media->getFilename();
+            $obsoletes = $newFilename === $filename
+                ? [$derivatives[$folder]['storage_name']]
+                : ['original/' . $filename, $derivatives[$folder]['storage_name']];
+        } else {
+            $media->setHasOriginal(false);
+        }
+
+        $mediaData = $media->getData() ?: [];
+        $mediaData['derivative_original'] = [
+            'action' => $action,
+            'folder' => $folder,
+            'date' => (new \DateTime())->format('Y-m-d H:i:s'),
+        ];
+        $media->setData($mediaData);
+        try {
+            $this->entityManager->persist($media);
+            $this->entityManager->flush();
+        } catch (\Throwable $e) {
+            if ($action === 'replace' && $newFilename === $filename) {
+                $this->logger->err(
+                    'Media #{media_id}: the original file was replaced by its derivative, but the media cannot be saved, so its size and hash are obsolete ({filename}).', // @translate
+                    ['media_id' => $mediaId, 'filename' => 'original/' . $filename]
+                );
+                throw $e;
+            }
+            // The old original is still there, so the new one is an orphan.
+            if ($newFilename !== $filename) {
+                @unlink($this->basePath . '/original/' . $newFilename);
+            }
+            $this->logger->err(
+                'Media #{media_id}: the media cannot be saved, so the original file is kept ({filename}).', // @translate
+                ['media_id' => $mediaId, 'filename' => 'original/' . $filename]
+            );
+            throw $e;
+        }
+
+        foreach ($obsoletes as $storageName) {
+            try {
+                $this->store->delete($storageName);
+            } catch (\Omeka\File\Exception\RuntimeException $e) {
+                $this->logger->err(
+                    'Media #{media_id}: an obsolete file cannot be deleted ({filename}).', // @translate
+                    ['media_id' => $mediaId, 'filename' => $storageName]
+                );
+            }
+        }
+
+        if ($action === 'replace') {
+            $this->logger->notice(
+                'Media #{media_id}: original file "{filename}" replaced by "{new_filename}".', // @translate
+                ['media_id' => $mediaId, 'filename' => 'original/' . $filename, 'new_filename' => 'original/' . $newFilename]
+            );
+        } else {
+            $this->logger->notice(
+                'Media #{media_id}: original file "{filename}" deleted.', // @translate
+                ['media_id' => $mediaId, 'filename' => 'original/' . $filename]
+            );
+        }
+    }
+
+    /**
+     * Set a derivative as original and update the media, without flush.
+     *
+     * The derivative is copied under a temporary name, checked, then renamed,
+     * so an original with the same name is overwritten only by a valid file.
+     * The obsolete files are deleted by the caller after the flush.
+     */
+    protected function replaceOriginal(Media $media, string $folder, array $derivative): bool
+    {
+        $mediaId = $media->getId();
+        $derivativePath = $derivative['path'];
+
+        if (!$this->store instanceof \Omeka\File\Store\Local) {
+            $this->logger->warn(
+                'Media #{media_id}: a local store is required to replace the original file, so it is kept.', // @translate
+                ['media_id' => $mediaId]
+            );
+            return false;
+        }
+
+        $tempFile = $this->tempFileFactory->build();
+        $tempFile->delete();
+        $tempFile->setTempPath($derivativePath);
+        $mediaType = (string) $tempFile->getMediaType();
+        $sha256 = hash_file('sha256', $derivativePath);
+        $size = filesize($derivativePath);
+        if (strtok($mediaType, '/') !== strtok((string) $media->getMediaType(), '/') || !$sha256 || !$size) {
+            $this->logger->warn(
+                'Media #{media_id}: the derivative file is missing or invalid, so the original file is kept ({filename}).', // @translate
+                ['media_id' => $mediaId, 'filename' => $derivative['storage_name']]
+            );
+            return false;
+        }
+
+        $extension = pathinfo($derivative['basename'], PATHINFO_EXTENSION);
+        $newFilename = $media->getStorageId() . '.' . $extension;
+        $newPath = $this->basePath . '/original/' . $newFilename;
+        $tempStorageName = 'original/' . $newFilename . '.derivativemedia.tmp';
+        $tempPath = $this->basePath . '/' . $tempStorageName;
+
+        try {
+            $this->store->put($derivativePath, $tempStorageName);
+            $isStored = $this->isSameFile($tempPath, $sha256, $size)
+                && rename($tempPath, $newPath);
+        } catch (\Omeka\File\Exception\RuntimeException $e) {
+            $isStored = false;
+        }
+
+        if (!$isStored) {
+            @unlink($tempPath);
+            $this->logger->err(
+                'Media #{media_id}: the derivative file cannot be stored as original ({filename}).', // @translate
+                ['media_id' => $mediaId, 'filename' => 'original/' . $newFilename]
+            );
+            return false;
+        }
+
+        $media->setExtension($extension);
+        $media->setMediaType($mediaType);
+        $media->setSize($size);
+        $media->setSha256($sha256);
+        $this->storeMetadata($media, $folder, null, null);
+
+        return true;
+    }
+
+    /**
+     * Check a file has the expected size and sha256.
+     */
+    protected function isSameFile(string $filepath, string $sha256, int $size): bool
+    {
+        clearstatcache(true, $filepath);
+        return is_file($filepath)
+            && filesize($filepath) === $size
+            && hash_file('sha256', $filepath) === $sha256;
+    }
+
+    /**
+     * Check a derivative has the main type, the tracks and the duration of the
+     * source.
+     *
+     * The tracks are checked, because the media type is the one of the
+     * container: a webm without video (-vn) is still "video/webm".
+     */
+    protected function isValidDerivative(string $derivativePath, ?float $sourceDuration, array $sourceStreams, string $mainMediaType): bool
+    {
+        if ($sourceDuration === null
+            || !is_file($derivativePath)
+            || !is_readable($derivativePath)
+            || !filesize($derivativePath)
+        ) {
+            return false;
+        }
+        $tempFile = $this->tempFileFactory->build();
+        $tempFile->delete();
+        $tempFile->setTempPath($derivativePath);
+        if (strtok((string) $tempFile->getMediaType(), '/') !== $mainMediaType) {
+            return false;
+        }
+        $streams = $this->mediaStreams($derivativePath);
+        if ($streams === null || array_diff($sourceStreams, $streams)) {
+            return false;
+        }
+        $duration = $this->mediaDuration($derivativePath);
+        return $duration !== null
+            && abs($sourceDuration - $duration) <= max(1.0, $sourceDuration * 0.002);
+    }
+
+    /**
+     * Check if the original file was already replaced or deleted, with a log.
+     */
+    protected function isOriginalProcessed(Resource $media): bool
+    {
+        if (!$media instanceof Media || empty($media->getData()['derivative_original'])) {
+            return false;
+        }
+        $this->logger->info(
+            'Media #{media_id}: skipped, because the original file was already processed after derivation ({action}).', // @translate
+            ['media_id' => $media->getId(), 'action' => $media->getData()['derivative_original']['action'] ?? '']
+        );
+        return true;
+    }
+
+    protected function getFileLock(): \Common\Stdlib\FileLock
+    {
+        if (!$this->fileLock) {
+            $this->fileLock = new \Common\Stdlib\FileLock($this->basePath . '/.locks');
+        }
+        return $this->fileLock;
+    }
+
+    /**
+     * Get the duration in seconds of an audio or video file via ffprobe.
+     */
+    protected function mediaDuration(string $filepath): ?float
+    {
+        if ($this->ffprobePath === null) {
+            $this->ffprobePath = $this->cli->getCommandPath('ffprobe') ?: false;
+        }
+        if (!$this->ffprobePath) {
+            return null;
+        }
+        $output = $this->cli->execute(sprintf(
+            '%s -v error -show_entries format=duration -of default=nw=1:nk=1 %s',
+            escapeshellarg(trim($this->ffprobePath)),
+            escapeshellarg($filepath)
+        ));
+        $output = $output === false ? '' : trim($output);
+        return is_numeric($output) && (float) $output > 0 ? (float) $output : null;
+    }
+
+    /**
+     * Get the types of the tracks of an audio or video file via ffprobe.
+     *
+     * The cover of an audio file is a video track marked "attached_pic", so it
+     * is skipped.
+     *
+     * @return string[]|null Sorted unique types ("audio", "video").
+     */
+    protected function mediaStreams(string $filepath): ?array
+    {
+        if ($this->ffprobePath === null) {
+            $this->ffprobePath = $this->cli->getCommandPath('ffprobe') ?: false;
+        }
+        if (!$this->ffprobePath) {
+            return null;
+        }
+        $output = $this->cli->execute(sprintf(
+            '%s -v error -show_entries stream=codec_type:stream_disposition=attached_pic -of csv=p=0 %s',
+            escapeshellarg(trim($this->ffprobePath)),
+            escapeshellarg($filepath)
+        ));
+        if ($output === false) {
+            return null;
+        }
+        $types = [];
+        foreach (preg_split('~\R~', trim($output)) as $line) {
+            [$type, $isAttachedPic] = array_pad(explode(',', trim($line)), 2, '0');
+            if (in_array($type, ['audio', 'video'], true) && $isAttachedPic !== '1') {
+                $types[$type] = $type;
+            }
+        }
+        sort($types);
+        return $types;
     }
 
     protected function checkFilesAndStoreMetadata(Resource $media): bool
@@ -520,6 +931,7 @@ trait DerivativeMediaTrait
     /**
      * Store or remove data about a derivative file (no flush).
      *
+     * @param Media|\DigitalObject\Entity\DigitalObject $media
      * @todo Store size for performance and hash for security. Or create a new table?
      */
     protected function storeMetadata(Media $media, string $folder, ?string $basename = null, ?string $mediaType = null)

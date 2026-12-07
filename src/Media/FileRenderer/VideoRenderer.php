@@ -27,24 +27,35 @@ class VideoRenderer implements RendererInterface
 
         $sources = '';
         $source = '<source src="%s" type="%s"/>' . "\n";
-        $originalUrl = $media->originalUrl();
+        $originalUrl = $media->hasOriginal() ? $media->originalUrl() : null;
+        $downloadUrl = $originalUrl;
+        $downloadName = $media->filename();
 
         $data = $media->mediaData();
-        $hasDerivative = isset($data['derivative']) && count($data['derivative']);
-        if ($hasDerivative) {
+        $derivatives = empty($data['derivative']) ? [] : $data['derivative'];
+        if ($derivatives) {
             $basePath = $view->serverUrl($view->basePath('/files'));
-            foreach ($data['derivative'] as $folder => $derivative) {
+            foreach ($derivatives as $folder => $derivative) {
+                $url = $basePath . '/' . $folder . '/' . $derivative['filename'];
                 $sources .= sprintf($source,
-                    $escapeAttr($basePath . '/' . $folder . '/' . $derivative['filename']),
+                    $escapeAttr($url),
                     empty($derivative['type']) ? '' : $derivative['type']
                 );
+                if (!$downloadUrl) {
+                    $downloadUrl = $url;
+                    $downloadName = $derivative['filename'];
+                }
             }
-            // Append the original file if wanted.
-            if ($view->setting('derivativemedia_append_original_video', false)) {
-                $sources .= sprintf($source, $escapeAttr($originalUrl), $media->mediaType());
+        }
+
+        // After a replace, the original is the first configured derivative.
+        if ($originalUrl) {
+            $originalSource = sprintf($source, $escapeAttr($originalUrl), $media->mediaType());
+            if (($data['derivative_original']['action'] ?? null) === 'replace') {
+                $sources = $originalSource . $sources;
+            } elseif (!$derivatives || $view->setting('derivativemedia_append_original_video', false)) {
+                $sources .= $originalSource;
             }
-        } else {
-            $sources .= sprintf($source, $escapeAttr($originalUrl), $media->mediaType());
         }
 
         $attrs = ' title="' . $escapeAttr($media->displayTitle()) . '"';
@@ -83,10 +94,12 @@ class VideoRenderer implements RendererInterface
 </video>',
             $attrs,
             $sources,
-            sprintf(
-                $view->translate('Your browser does not support HTML5 video, but you can download it: %s.'), // @translate
-                $view->hyperlink($media->filename(), $originalUrl)
-            )
+            $downloadUrl
+                ? sprintf(
+                    $view->translate('Your browser does not support HTML5 video, but you can download it: %s.'), // @translate
+                    $view->hyperlink($downloadName, $downloadUrl)
+                )
+                : ''
         );
     }
 }

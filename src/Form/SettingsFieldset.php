@@ -117,7 +117,7 @@ class SettingsFieldset extends Fieldset
                 'options' => [
                     'element_group' => 'derivative_media',
                     'label' => 'Audio converters', // @translate
-                    'info' => 'Each converter is one row with a filepath pattern, a "=", and the ffmpeg command (without file).', // @translate
+                    'info' => 'Each converter is one row with a filepath pattern, a "=", and the ffmpeg command (without file). The order matters when the original is replaced or deleted (see below).', // @translate
                     'documentation' => 'https://gitlab.com/Daniel-KM/Omeka-S-module-DerivativeMedia#usage',
                     'as_key_value' => true,
                 ],
@@ -137,6 +137,23 @@ class SettingsFieldset extends Fieldset
                     'id' => 'derivativemedia_append_original_audio',
                 ],
             ])
+            ->add([
+                'name' => 'derivativemedia_original_audio',
+                'type' => CommonElement\OptionalRadio::class,
+                'options' => [
+                    'element_group' => 'derivative_media',
+                    'label' => 'Original audio after derivation', // @translate
+                    'info' => 'The order of the audio converters matters. Replace: the derivative of the first converter becomes the original, so put the best quality one first (mp3 in the default list). Delete: the derivatives become the only files and the first one is used for the download link. Applied only when all derivatives are created and checked (size, duration, media type and tracks). The thumbnails and the source name are kept. Irreversible: the derivatives cannot be recreated from the source.', // @translate
+                    'value_options' => [
+                        'keep' => 'Keep', // @translate
+                        'replace' => 'Replace by the derivative of the first converter', // @translate
+                        'delete' => 'Delete', // @translate
+                    ],
+                ],
+                'attributes' => [
+                    'id' => 'derivativemedia_original_audio',
+                ],
+            ])
 
             ->add([
                 'name' => 'derivativemedia_converters_video',
@@ -144,7 +161,7 @@ class SettingsFieldset extends Fieldset
                 'options' => [
                     'element_group' => 'derivative_media',
                     'label' => 'Video converters', // @translate
-                    'info' => 'Each converter is one row with a filepath pattern, a "=", and the ffmpeg command (without file).', // @translate
+                    'info' => 'Each converter is one row with a filepath pattern, a "=", and the ffmpeg command (without file). The order matters when the original is replaced or deleted (see below).', // @translate
                     'documentation' => 'https://gitlab.com/Daniel-KM/Omeka-S-module-DerivativeMedia',
                     'as_key_value' => true,
                 ],
@@ -162,6 +179,23 @@ class SettingsFieldset extends Fieldset
                 ],
                 'attributes' => [
                     'id' => 'derivativemedia_append_original_video',
+                ],
+            ])
+            ->add([
+                'name' => 'derivativemedia_original_video',
+                'type' => CommonElement\OptionalRadio::class,
+                'options' => [
+                    'element_group' => 'derivative_media',
+                    'label' => 'Original video after derivation', // @translate
+                    'info' => 'The order of the video converters matters. Replace: the derivative of the first converter becomes the original, so put the best quality one first (in the default list, move the mp4 row before the webm row). Delete: the derivatives become the only files and the first one is used for the download link. Applied only when all derivatives are created and checked (size, duration, media type and tracks). The thumbnails and the source name are kept. Irreversible: the derivatives cannot be recreated from the source.', // @translate
+                    'value_options' => [
+                        'keep' => 'Keep', // @translate
+                        'replace' => 'Replace by the derivative of the first converter', // @translate
+                        'delete' => 'Delete', // @translate
+                    ],
+                ],
+                'attributes' => [
+                    'id' => 'derivativemedia_original_video',
                 ],
             ])
 

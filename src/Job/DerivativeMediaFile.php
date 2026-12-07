@@ -137,35 +137,45 @@ class DerivativeMediaFile extends AbstractJob
 
         // Do the process.
 
-        $offset = 0;
-        $key = 0;
+        // Paginate by id: a media whose original is deleted leaves the result
+        // set, so an offset would skip the next ones.
+        $lastId = 0;
+        $index = 0;
         $totalProcessed = 0;
         $totalSucceed = 0;
         $totalFailed = 0;
-        $count = 0;
-        while (++$count <= $totalToProcess) {
-            $criteria
-                ->setMaxResults(self::SQL_LIMIT)
-                ->setFirstResult($offset);
-            $medias = $repository->matching($criteria);
+        while (true) {
+            $batchCriteria = clone $criteria;
+            $batchCriteria
+                ->andWhere($expr->gt('id', $lastId))
+                ->setMaxResults(static::SQL_LIMIT);
+            $medias = $repository->matching($batchCriteria);
             if (!count($medias)) {
                 break;
             }
 
             /** @var \Omeka\Entity\Media $media */
-            foreach ($medias as $key => $media) {
+            foreach ($medias as $media) {
                 if ($this->shouldStop()) {
                     $this->logger->warn(
                         'The job "Derivative Media" was stopped: {count}/{total} resources processed.', // @translate
-                        ['count' => $offset + $key, 'total' => $totalToProcess]
+                        ['count' => $index, 'total' => $totalToProcess]
                     );
                     break 2;
                 }
 
+                $lastId = $media->getId();
+                ++$index;
+
                 $this->logger->info(
                     'Media #{media_id} ({count}/{total}): creating derivative files.', // @translate
-                    ['media_id' => $media->getId(), 'count' => $offset + $key + 1, 'total' => $totalToProcess]
+                    ['media_id' => $media->getId(), 'count' => $index, 'total' => $totalToProcess]
                 );
+
+                // A media already marked is counted as skipped.
+                if ($this->isOriginalProcessed($media)) {
+                    continue;
+                }
 
                 if ($this->isManaged($media)) {
                     $result = $this->derivateMedia($media);
@@ -176,7 +186,7 @@ class DerivativeMediaFile extends AbstractJob
                 } else {
                     $this->logger->info(
                         'Media #{media_id} ({count}/{total}): The media is not an image, an audio, a video, or a pdf file.', // @translate
-                        ['media_id' => $media->getId(), 'count' => $offset + $key + 1, 'total' => $totalToProcess]
+                        ['media_id' => $media->getId(), 'count' => $index, 'total' => $totalToProcess]
                     );
                 }
 
@@ -187,8 +197,6 @@ class DerivativeMediaFile extends AbstractJob
             // Avoid memory issue.
             unset($medias);
             $this->entityManager->clear();
-
-            $offset += self::SQL_LIMIT;
         }
 
         // Second pass: digital objects.
@@ -205,7 +213,7 @@ class DerivativeMediaFile extends AbstractJob
             $doOffset = 0;
             while (true) {
                 $doCriteria
-                    ->setMaxResults(self::SQL_LIMIT)
+                    ->setMaxResults(static::SQL_LIMIT)
                     ->setFirstResult($doOffset);
                 $dos = $doRepo->matching($doCriteria);
                 if (!count($dos)) {
@@ -228,7 +236,7 @@ class DerivativeMediaFile extends AbstractJob
                 }
                 unset($dos);
                 $this->entityManager->clear();
-                $doOffset += self::SQL_LIMIT;
+                $doOffset += static::SQL_LIMIT;
             }
         }
 
